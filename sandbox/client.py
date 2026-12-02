@@ -1,7 +1,7 @@
 import requests
 
-SANDBOX_URL = "http://16.171.148.252:5001/analyze"
-API_KEY     = "ids-secret-key"
+SANDBOX_URL = "http://16.179.203.96:5001/analyze"
+API_KEY     = "41fc0472bed113f70b6cdbf9f239928c"
 
 def send_to_sandbox(payload: str) -> dict:
     try:
@@ -23,4 +23,4 @@ if __name__ == "__main__":
     for payload in test_cases:
         result = send_to_sandbox(payload)
         print(f"Payload: {payload[:40]}")
-        print(f"Verdict: {result['verdict']}\n")
+        print(f"Verdict: {result.get('verdict', result)}\n")
