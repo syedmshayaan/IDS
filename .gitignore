@@ -11,3 +11,5 @@ __pycache__/
 captures/
 data/
 backup_replay/
+*.pem
+dashboard/ids.db
