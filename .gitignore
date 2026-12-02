@@ -10,3 +10,4 @@ __pycache__/
 .secret.key
 captures/
 data/
+backup_replay/

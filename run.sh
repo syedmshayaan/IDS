@@ -15,8 +15,8 @@ NC='\033[0m'
 banner() {
   echo ""
   echo -e "${BLUE}╔══════════════════════════════════════════════╗${NC}"
-  echo -e "${BLUE}║     AI-BASED INTRUSION DETECTION SYSTEM     ║${NC}"
-  echo -e "${BLUE}║              sk3eto Studio                   ║${NC}"
+  echo -e "${BLUE}║     AI-BASED INTRUSION  DETECTION SYSTEM     ║${NC}"
+  echo -e "${BLUE}║                                              ║${NC}"
   echo -e "${BLUE}╚══════════════════════════════════════════════╝${NC}"
   echo ""
 }
@@ -33,6 +33,7 @@ usage() {
   echo -e "  ${GREEN}sandbox${NC}        Test the cloud sandbox"
   echo -e "  ${GREEN}train${NC}          Train the ML model"
   echo -e "  ${GREEN}status${NC}         Check if sandbox server is alive"
+  echo -e "  ${GREEN}demo${NC}           Dashboard on saved replay data (no re-run)"
   echo -e "  ${GREEN}clean${NC}          Wipe all captured data for a fresh start"
   echo ""
 }
@@ -102,12 +103,19 @@ case "$1" in
   status)
     banner
     echo -e "${YELLOW}[*] Checking sandbox server...${NC}"
-    RESPONSE=$(curl -s http://16.171.148.252:5001/health)
+    RESPONSE=$(curl -s http://16.179.203.96:5001/health)
     if echo "$RESPONSE" | grep -q "ok"; then
       echo -e "${GREEN}[+] Sandbox is ONLINE ✓${NC}"
     else
       echo -e "${RED}[!] Sandbox is OFFLINE. SSH in and restart it.${NC}"
     fi
+    ;;
+
+  demo)
+    banner
+    echo -e "${GREEN}[*] Starting dashboard on saved replay data...${NC}"
+    rm -f dashboard/ids.db
+    python3 -m dashboard.app
     ;;
 
   clean)
