@@ -4,7 +4,7 @@ import joblib
 import threading
 import time
 from datetime import datetime
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 from dashboard.database import init_db, insert_packet, get_recent_packets, get_recent_alerts, get_recent_sandbox_jobs, get_stats
 from dashboard.alerts import process_prediction
 
@@ -81,6 +81,30 @@ def alerts():
 @app.route("/api/sandbox")
 def sandbox():
     return jsonify(get_recent_sandbox_jobs())
+
+@app.route("/api/simulate/<kind>", methods=["POST"])
+def simulate(kind):
+    if request.remote_addr not in ("127.0.0.1", "::1"):
+        return jsonify({"ok": False, "error": "local only"}), 403
+    try:
+        from capture.attack_sim import run_attack
+        run_attack(kind)
+    except ValueError:
+        return jsonify({"ok": False, "error": "unknown attack"}), 400
+    except PermissionError:
+        return jsonify({"ok": False, "error": "needs root, start with ./run.sh start"}), 403
+    return jsonify({"ok": True, "attack": kind})
+
+@app.route("/api/inject/<kind>", methods=["POST"])
+def inject_attack(kind):
+    if request.remote_addr not in ("127.0.0.1", "::1"):
+        return jsonify({"ok": False, "error": "local only"}), 403
+    try:
+        from capture.injector import inject
+        n = inject(kind)
+    except ValueError:
+        return jsonify({"ok": False, "error": "unknown attack"}), 400
+    return jsonify({"ok": True, "attack": kind, "count": n})
 
 if __name__ == "__main__":
     init_db()
